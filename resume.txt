@@ -1,0 +1,76 @@
+NICHOLAS PASQUALETTI
+Network Administrator & Systems Engineer
+Cincinnati, OH
+Phone: +1 513-253-5814
+Email: nicholaspasqualetti@gmail.com
+LinkedIn: https://www.linkedin.com/in/nicholaspasqualetti
+Website: https://npasqualetti.github.io/cursor-testing/
+
+SUMMARY
+Network administrator and systems engineer. Builds resilient multi-site networks and keeps the servers behind them running. Currently a Network Administrator at TravelCenters of America. Previously modernized laboratory infrastructure at the FDA Forensic Chemistry Center and engineered core switching and SD-WAN for Frost Brown Todd.
+
+WORK EXPERIENCE
+
+TravelCenters of America — Cincinnati, OH
+Network Administrator (Full-time remote, 40 hours per week)
+Mar 2024 – Present
+- Led the project to upgrade broadband internet at 36 sites
+- Implemented a secondary firewall at 24 sites to add redundancy and resilience
+- Work with remote sites to resolve FortiSwitch outages caused by power or networking issues
+- Adjusted VLAN settings at 20+ sites so digital menu boards could reach the internet
+- Updated firewall and SD-WAN rules to increase security and resilience at remote sites
+- Traveled to acquired sites to install networks, including FortiGates, FortiSwitches, and Aruba APs and bridges
+
+Precise Software Solutions Inc. — Cincinnati, OH
+Laboratory Specialist at FDA Forensic Chemistry Center (Full-time, 40 hours per week)
+Jan 2022 – Oct 2023
+- Upgraded all servers, storage, and network devices (20+ devices) to the latest release
+- Planned, designed, and implemented network and server modernization during building construction
+- Created a virtual test network so the laboratory could test and train users on new systems
+- Standardized server, storage, and network configurations
+- Maintained server and client backups for the internal lab environment
+- Performed disaster recovery and failed over to the backup server cluster
+- Migrated the out-of-band management network from the internal network to the regulatory network
+- Imaged 30+ new machines and maintained the ELN internal lab environment
+
+Frost Brown Todd — Cincinnati, OH
+Systems Engineer (Full-time, 40 hours per week)
+Apr 2018 – Dec 2019
+- Led a project to automate and update 2,500+ switch interfaces across 14 remote sites with SolarWinds NCM scripting
+- Implemented new core switches and SD-WAN equipment at 12 sites
+- Designed policy-based routing on cores to shift replication and wireless traffic and alleviate MPLS utilization
+- Created a SolarWinds NCM script to update syslog and SNMP configuration on 100+ routers and switches
+
+Leadec Industrial Services — Cincinnati, OH
+Information Services Associate (Full-time, 40 hours per week)
+May 2017 – Apr 2018
+- Implemented network design and configuration for 3 new site acquisitions
+- Enabled remote access for 200+ users to internal email and network resources with Miradore MDM
+
+SKILLS
+
+Network: EIGRP, OSPF, BGP, SD-WAN, Policy-Based Routing, iSCSI, STP, VLAN, Syslog, SNMP, IP SLA, NAT, HSRP, Load balancing, DNS, DHCP, Port Security, 802.1X, PAP, CHAP
+Platforms: Cisco ASA, Fortinet, Aruba, Meraki, AWS, Microsoft Server, VMware, Linux, BackupExec, Veeam, SolarWinds, WhatsUp Gold, Agilent OpenLab
+Software: Python, JavaScript, SQL, HTML/CSS, React, Next.js, Django, Node.js, Docker, Heroku, Cloudflare, Vercel, Netlify, PlanetScale
+
+CERTIFICATIONS AND AWARDS
+- CCDevP
+- CCNP Routing and Switching (Emeritus)
+- CCNA Security (Emeritus)
+- CCDA (Emeritus)
+- Linux Essentials
+- CompTIA A+ (Emeritus)
+- CompTIA Project+
+- CompTIA Cloud+
+- CNSS 4011 Recognition (2019)
+
+EDUCATION
+
+Western Governors University — Salt Lake City, UT
+Bachelor of Science, Network Operations and Security
+Sep 2019 – Aug 2020
+
+Cincinnati State Technical and Community College — Cincinnati, OH
+Associate of Applied Sciences, Computer Network Engineering Technologies (60 credits)
+Aug 2016 – May 2018
+Summa Cum Laude, 4.0 GPA

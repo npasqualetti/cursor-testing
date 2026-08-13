@@ -1,0 +1,201 @@
+{
+  "$schema": "https://jsonresume.org/schema/schema.json",
+  "basics": {
+    "name": "Nicholas Pasqualetti",
+    "label": "Network Administrator & Systems Engineer",
+    "image": "",
+    "email": "nicholaspasqualetti@gmail.com",
+    "phone": "+1-513-253-5814",
+    "url": "https://npasqualetti.github.io/cursor-testing/",
+    "summary": "Network administrator and systems engineer based in Cincinnati, Ohio. Builds resilient multi-site networks and keeps the servers behind them running. Recent work includes Fortinet and Aruba at TravelCenters of America, laboratory infrastructure at the FDA Forensic Chemistry Center, and core switching and SD-WAN at Frost Brown Todd.",
+    "location": {
+      "city": "Cincinnati",
+      "region": "OH",
+      "countryCode": "US"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "nicholaspasqualetti",
+        "url": "https://www.linkedin.com/in/nicholaspasqualetti"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "TravelCenters of America",
+      "position": "Network Administrator",
+      "url": "https://www.ta-petro.com/",
+      "startDate": "2024-03",
+      "location": "Cincinnati, OH",
+      "description": "Full-time remote, 40 hours per week",
+      "highlights": [
+        "Led the project to upgrade broadband internet at 36 sites",
+        "Implemented a secondary firewall at 24 sites to add redundancy and resilience",
+        "Work with remote sites to resolve FortiSwitch outages caused by power or networking issues",
+        "Adjusted VLAN settings at 20+ sites so digital menu boards could reach the internet",
+        "Updated firewall and SD-WAN rules to increase security and resilience at remote sites",
+        "Traveled to acquired sites to install networks, including FortiGates, FortiSwitches, and Aruba APs and bridges"
+      ]
+    },
+    {
+      "name": "Precise Software Solutions Inc.",
+      "position": "Laboratory Specialist at FDA Forensic Chemistry Center",
+      "startDate": "2022-01",
+      "endDate": "2023-10",
+      "location": "Cincinnati, OH",
+      "description": "Full-time, 40 hours per week",
+      "highlights": [
+        "Upgraded all servers, storage, and network devices (20+ devices) to the latest release",
+        "Planned, designed, and implemented network and server modernization during building construction",
+        "Created a virtual test network so the laboratory could test and train users on new systems",
+        "Standardized server, storage, and network configurations",
+        "Maintained server and client backups for the internal lab environment",
+        "Performed disaster recovery and failed over to the backup server cluster",
+        "Migrated the out-of-band management network from the internal network to the regulatory network",
+        "Imaged 30+ new machines and maintained the ELN internal lab environment"
+      ]
+    },
+    {
+      "name": "Frost Brown Todd",
+      "position": "Systems Engineer",
+      "url": "https://frostbrowntodd.com/",
+      "startDate": "2018-04",
+      "endDate": "2019-12",
+      "location": "Cincinnati, OH",
+      "description": "Full-time, 40 hours per week",
+      "highlights": [
+        "Led a project to automate and update 2,500+ switch interfaces across 14 remote sites with SolarWinds NCM scripting",
+        "Implemented new core switches and SD-WAN equipment at 12 sites",
+        "Designed policy-based routing on cores to shift replication and wireless traffic and alleviate MPLS utilization",
+        "Created a SolarWinds NCM script to update syslog and SNMP configuration on 100+ routers and switches"
+      ]
+    },
+    {
+      "name": "Leadec Industrial Services",
+      "position": "Information Services Associate",
+      "startDate": "2017-05",
+      "endDate": "2018-04",
+      "location": "Cincinnati, OH",
+      "description": "Full-time, 40 hours per week",
+      "highlights": [
+        "Implemented network design and configuration for 3 new site acquisitions",
+        "Enabled remote access for 200+ users to internal email and network resources with Miradore MDM"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Western Governors University",
+      "url": "https://www.wgu.edu/",
+      "area": "Network Operations and Security",
+      "studyType": "Bachelor of Science",
+      "startDate": "2019-09",
+      "endDate": "2020-08",
+      "location": "Salt Lake City, UT"
+    },
+    {
+      "institution": "Cincinnati State Technical and Community College",
+      "url": "https://www.cincinnatistate.edu/",
+      "area": "Computer Network Engineering Technologies",
+      "studyType": "Associate of Applied Sciences",
+      "startDate": "2016-08",
+      "endDate": "2018-05",
+      "score": "4.0 GPA",
+      "courses": ["60 credits"],
+      "location": "Cincinnati, OH",
+      "highlights": ["Summa Cum Laude", "4.0 GPA"]
+    }
+  ],
+  "certificates": [
+    { "name": "CCDevP" },
+    { "name": "CCNP Routing and Switching", "issuer": "Cisco" },
+    { "name": "CCNA Security", "issuer": "Cisco" },
+    { "name": "CCDA", "issuer": "Cisco" },
+    { "name": "Linux Essentials" },
+    { "name": "CompTIA A+", "issuer": "CompTIA" },
+    { "name": "CompTIA Project+", "issuer": "CompTIA" },
+    { "name": "CompTIA Cloud+", "issuer": "CompTIA" }
+  ],
+  "awards": [
+    {
+      "title": "CNSS 4011 Recognition",
+      "date": "2019"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Network",
+      "keywords": [
+        "EIGRP",
+        "OSPF",
+        "BGP",
+        "SD-WAN",
+        "Policy-Based Routing",
+        "iSCSI",
+        "STP",
+        "VLAN",
+        "Syslog",
+        "SNMP",
+        "IP SLA",
+        "NAT",
+        "HSRP",
+        "Load balancing",
+        "DNS",
+        "DHCP",
+        "Port Security",
+        "802.1X",
+        "PAP",
+        "CHAP"
+      ]
+    },
+    {
+      "name": "Platforms",
+      "keywords": [
+        "Cisco ASA",
+        "Fortinet",
+        "Aruba",
+        "Meraki",
+        "AWS",
+        "Microsoft Server",
+        "VMware",
+        "Linux",
+        "BackupExec",
+        "Veeam",
+        "SolarWinds",
+        "WhatsUp Gold",
+        "Agilent OpenLab"
+      ]
+    },
+    {
+      "name": "Software",
+      "keywords": [
+        "Python",
+        "JavaScript",
+        "SQL",
+        "HTML/CSS",
+        "React",
+        "Next.js",
+        "Django",
+        "Node.js",
+        "Docker",
+        "Heroku",
+        "Cloudflare",
+        "Vercel",
+        "Netlify",
+        "PlanetScale"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "fluency": "Native"
+    }
+  ],
+  "meta": {
+    "canonical": "https://npasqualetti.github.io/cursor-testing/resume.json",
+    "version": "1.0.0",
+    "lastModified": "2026-08-13T00:00:00.000Z"
+  }
+}
