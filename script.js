@@ -29,12 +29,12 @@
 
   const showToast = (message) => {
     if (!toast) return;
-    toast.hidden = false;
     toast.textContent = message;
+    toast.classList.add("is-on");
     window.clearTimeout(showToast.timer);
     showToast.timer = window.setTimeout(() => {
-      toast.hidden = true;
-    }, 1800);
+      toast.classList.remove("is-on");
+    }, 2400);
   };
 
   document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -42,7 +42,13 @@
       const value = button.getAttribute("data-copy") ?? "";
       try {
         await navigator.clipboard.writeText(value);
-        showToast("Copied to clipboard");
+        button.classList.add("is-copied");
+        button.textContent = "Copied";
+        showToast("Email copied");
+        window.setTimeout(() => {
+          button.classList.remove("is-copied");
+          button.textContent = "Copy";
+        }, 2400);
       } catch {
         showToast("Copy failed — select the email instead");
       }

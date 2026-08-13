@@ -66,6 +66,11 @@ a:hover {
   outline-offset: 3px;
 }
 
+::selection {
+  background: color-mix(in srgb, var(--orange) 18%, var(--canvas));
+  color: var(--ink);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -325,7 +330,24 @@ h1 {
   text-decoration: none;
 }
 
-.copy-btn,
+.copy-btn {
+  border: 1px solid var(--hairline-strong);
+  background: var(--canvas-soft);
+  color: var(--body);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.copy-btn:hover,
+.copy-btn.is-copied {
+  color: var(--orange);
+  border-color: color-mix(in srgb, var(--orange) 40%, var(--hairline));
+}
+
 .text-btn {
   border: 0;
   background: none;
@@ -336,7 +358,6 @@ h1 {
   cursor: pointer;
 }
 
-.copy-btn:hover,
 .text-btn:hover {
   color: var(--orange);
 }
@@ -405,6 +426,20 @@ h1 {
   padding: 0;
   display: grid;
   gap: 16px;
+}
+
+.job,
+.stat,
+.skill-card,
+.edu-card {
+  transition: border-color 0.15s ease;
+}
+
+.job:hover,
+.stat:hover,
+.skill-card:hover,
+.edu-card:hover {
+  border-color: var(--hairline-strong);
 }
 
 .job {
@@ -620,15 +655,23 @@ h1 {
 
 .toast {
   position: fixed;
-  bottom: 20px;
+  top: calc(var(--header-h) + 16px);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(-8px);
   background: var(--ink);
   color: var(--canvas);
   padding: 10px 14px;
   border-radius: var(--radius-md);
   font-size: 13px;
   z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 @media (max-width: 900px) {
@@ -703,11 +746,6 @@ h1 {
 
   .lede {
     max-width: none;
-  }
-
-  .eyebrow .dot:nth-of-type(2),
-  .eyebrow span:last-child {
-    display: none;
   }
 
   .wordmark-name {
