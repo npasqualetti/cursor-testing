@@ -1,0 +1,28 @@
+# Nicholas Pasqualetti
+
+> Network Administrator and Systems Engineer in Cincinnati, OH.
+
+- Email: nicholaspasqualetti@gmail.com
+- Phone: +1 513-253-5814
+- LinkedIn: https://www.linkedin.com/in/nicholaspasqualetti
+- Resume (HTML): /
+- Resume (PDF): /assets/nicholas-pasqualetti-resume.pdf
+- Resume (JSON): /resume.json
+- Resume (plain text): /resume.txt
+
+## Summary
+
+Nicholas Pasqualetti is a network administrator and systems engineer. He builds resilient multi-site networks and keeps the servers behind them running. He currently works at TravelCenters of America. Previous roles include laboratory infrastructure at the FDA Forensic Chemistry Center (via Precise Software Solutions Inc.), systems engineering at Frost Brown Todd, and information services at Leadec Industrial Services.
+
+## Current role
+
+Network Administrator, TravelCenters of America, Cincinnati, OH. March 2024 – Present. Full-time remote.
+
+## Skills
+
+EIGRP, OSPF, BGP, SD-WAN, Policy-Based Routing, VLAN, Fortinet, Aruba, Cisco ASA, Meraki, AWS, VMware, Microsoft Server, Linux, SolarWinds, Python, JavaScript, SQL, Docker.
+
+## Education
+
+- B.S. Network Operations and Security, Western Governors University, 2019–2020
+- A.A.S. Computer Network Engineering Technologies, Cincinnati State, 2016–2018, Summa Cum Laude, 4.0 GPA

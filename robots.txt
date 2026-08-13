@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Allow: /resume.json
+Allow: /resume.txt
+Allow: /llms.txt
+Allow: /assets/nicholas-pasqualetti-resume.pdf
+
+Sitemap: https://npasqualetti.github.io/cursor-testing/sitemap.xml
