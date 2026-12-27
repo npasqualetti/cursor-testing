@@ -337,7 +337,7 @@ function renderResults() {
     num.className = 'muted';
     num.textContent = `${c.setCode} ${c.collector}`;
     const owned = document.createElement('span');
-    owned.className = c.master ? 'owned' : 'muted';
+    owned.className = 'count ' + (c.master ? 'owned' : 'muted');
     owned.textContent = `x${c.master}`;
     row.append(name, num, owned);
     row.addEventListener('mousedown', (e) => {
@@ -509,9 +509,9 @@ function openList(id, from) {
     $('modal').classList.add('hidden');
     $('main').classList.add('hidden');
     $('list').classList.remove('hidden');
-    $('listTitle').textContent = `${res.folder.name}  -  ${res.lines.length} card(s)`;
+    $('listTitle').textContent = `${res.folder.name}  -  ${res.folder.count} card(s)`;
     const value = res.cards.reduce((sum, c) => sum + unitPrice(c) * c.folder, 0);
-    $('listValue').textContent = res.cards.length ? `${plural(res.folder.count)} · ${money(value)}` : '';
+    $('listValue').textContent = res.cards.length ? `${res.cards.length} unique · ${money(value)}` : '';
     $('listPath').textContent = res.path;
     const rows = $('rows');
     if (res.lines.length) {

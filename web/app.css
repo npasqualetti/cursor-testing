@@ -98,6 +98,8 @@ h1, h2 {
   flex-direction: column;
 }
 
+.entry > * { flex-shrink: 0; }
+
 .caption {
   color: var(--muted);
   font-size: 13px;
@@ -139,7 +141,7 @@ input.field { user-select: text; }
   color: var(--red);
   font-size: 13px;
   min-height: 18px;
-  margin-top: 4px;
+  margin: 6px 0 8px;
 }
 
 .error.ok { color: var(--green); }
@@ -177,13 +179,15 @@ input.field { user-select: text; }
 
 .empty { color: var(--dim); margin-top: 8px; }
 
-.results {
+.entry > .results {
   margin-top: 14px;
   border-top: 1px solid var(--line);
   overflow-y: auto;
   min-height: 0;
-  flex-shrink: 1;
+  flex: 1 1 auto;
 }
+.entry > .results:not(.hidden) + .spacer { display: none; }
+.entry > .results { margin-bottom: 10px; }
 .result {
   display: flex;
   gap: 12px;
@@ -194,6 +198,7 @@ input.field { user-select: text; }
 .result .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result.sel { background: var(--gold-bg); border-left-color: var(--gold); color: var(--gold); }
 .result .owned { color: var(--text); }
+.result .count { min-width: 3ch; text-align: right; }
 
 .spacer { flex: 1; min-height: 8px; }
 
@@ -352,6 +357,7 @@ input.field { user-select: text; }
 .row:nth-child(odd) { background: var(--field); }
 .row.empty { color: var(--dim); background: none; padding: 12px 16px; }
 
+.results, .rows, .folderRows { scrollbar-width: thin; scrollbar-color: var(--gold) var(--field); }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--field); border-radius: 4px; }
 ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
