@@ -64,6 +64,7 @@ func showWindow(url, dataDir string) error {
 			Title:  title,
 			Width:  uint(width),
 			Height: uint(height),
+			IconId: 1,
 			Center: true,
 		},
 	})

@@ -50,3 +50,5 @@ The executable uses the Microsoft Edge WebView2 Runtime, which is included with 
 On other systems, `go run .` prints a local URL you can open in a browser.
 
 To refresh the bundled card snapshot, run `go run ./cmd/gencatalog`.
+
+The app icon is `winres/icon.png`. After changing it, regenerate the embedded resource with `go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64`.
