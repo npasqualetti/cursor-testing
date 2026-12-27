@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riftbound Bulk Sorter</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <section id="main" class="screen">
+    <header class="top">
+      <h1>RIFTBOUND&nbsp;&nbsp;BULK&nbsp;&nbsp;SORTER</h1>
+      <div class="pill" id="masterTotal">Master Bulk: 0 cards</div>
+    </header>
+    <div class="subhead">
+      <span>Sorting into: <b id="currentName" class="gold">Master Bulk</b></span>
+      <span id="currentCount">0 cards in this folder</span>
+      <span class="sep">|</span>
+      <button class="link" data-action="folders">F for folders</button>
+    </div>
+
+    <div class="body">
+      <div class="panel entry">
+        <label class="caption" id="inputLabel">CARD CODE</label>
+        <div class="field" id="codeField"><span id="codeText"></span><span class="caret">_</span><span class="placeholder" id="placeholder">e.g. 0111 &nbsp;|&nbsp; SP35 &nbsp;|&nbsp; 138a5</span></div>
+        <input class="field hidden" id="searchField" type="text" autocomplete="off" spellcheck="false" placeholder="Type a card name">
+        <div class="hint" id="hint"></div>
+        <div class="error" id="entryError"></div>
+
+        <div id="cardInfo" class="hidden">
+          <div class="cardName" id="cardName"></div>
+          <div class="cardMeta" id="cardMeta"></div>
+          <div class="chips">
+            <span class="chip" id="masterChip">Master: 0</span>
+            <span class="chip" id="folderChip">This folder: 0</span>
+            <span class="chip price" id="priceChip"></span>
+            <span class="chip price" id="foilChip"></span>
+            <span class="flash" id="flash"></span>
+          </div>
+        </div>
+        <div id="emptyInfo" class="empty">Type a card code to look it up.</div>
+
+        <div id="results" class="results hidden"></div>
+
+        <div class="spacer"></div>
+        <div class="sets" id="sets"></div>
+        <button class="status" id="status" title="Refresh card data and prices now"></button>
+      </div>
+
+      <aside class="preview">
+        <div class="panel frame">
+          <img id="cardImage" class="hidden" alt="">
+          <div id="imageNote" class="note">No card selected</div>
+        </div>
+        <div class="caption2" id="imageCaption"></div>
+      </aside>
+    </div>
+
+    <footer class="keys" id="mainKeys"></footer>
+  </section>
+
+  <section id="list" class="screen hidden">
+    <h1>FOLDER LIST</h1>
+    <div class="listTitle"><span id="listTitle"></span><span class="muted" id="listValue"></span></div>
+    <div class="path" id="listPath"></div>
+    <div class="panel rows" id="rows" tabindex="-1"></div>
+    <footer class="keys" id="listKeys"></footer>
+  </section>
+
+  <div id="modal" class="overlay hidden">
+    <div class="dialog">
+      <h2>FOLDERS</h2>
+      <div class="dialogNote">Subfolder copies also count toward Master Bulk.</div>
+      <div class="folderRows" id="folderRows"></div>
+      <div id="nameEditor" class="nameEditor hidden">
+        <span id="nameLabel">New folder</span>
+        <input id="nameInput" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="error" id="folderMsg"></div>
+      <div class="dialogKeys">
+        <div>Up / Down: select &nbsp; Enter: use &nbsp; N: new &nbsp; R: rename &nbsp; U: dump to Master</div>
+        <div>Delete x2: delete folder (no dump) &nbsp; L: view list &nbsp; Esc: back</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

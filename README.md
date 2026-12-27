@@ -1,1 +1,46 @@
-# cursor-testing
+# Riftbound Bulk Sorter
+
+A Windows desktop app for logging Riftbound bulk cards by typing their collector number.
+
+## Card codes
+
+Type the card's collector number followed by one digit for its set:
+
+| Code | Card |
+| --- | --- |
+| `0041` | Cleave (Origins #004) |
+| `1361` | Pit Rookie (Origins #136) |
+| `0673` | Ruined Rex (Unleashed #067) |
+| `1044` | Tail-Cloaked Matriarch (Vendetta #104) |
+| `138a5` | Seraphine - Not Alone, alternate art (Radiance #138a) |
+| `SP35` | Radiance special art #SP3 |
+
+Sets are numbered in release order: 1 Origins, 2 Spiritforged, 3 Unleashed, 4 Vendetta, 5 Radiance, 6 Legacy.
+
+## Controls
+
+- **Enter** adds one copy of the shown card. **Delete** removes one.
+- **.** or **Backspace** clears the code. The code also clears 1.5 seconds after you stop typing.
+- **/** finds a card by name.
+- **F** opens folders. Copies in a subfolder also count toward Master Bulk.
+- **L** shows the folder's list and writes it to a text file in the `qty Name [SET] number` format used by TCGplayer's mass entry. The file path is copied to the clipboard.
+
+## Data
+
+Card data and prices come from [riftbound.gg](https://riftbound.gg/prices/?sortby=name). The app downloads them when it starts and once every hour while it is open. A bundled snapshot lets it work offline.
+
+Everything is stored in SQLite at `%LOCALAPPDATA%\RiftboundBulkSorter\riftbound.db`. Exports and cached card images are kept in the same folder.
+
+## Build
+
+Requires Go 1.26 or later.
+
+```sh
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/RiftboundBulkSorter.exe .
+```
+
+The executable uses the Microsoft Edge WebView2 Runtime, which is included with Windows 11 and current Windows 10.
+
+On other systems, `go run .` prints a local URL you can open in a browser.
+
+To refresh the bundled card snapshot, run `go run ./cmd/gencatalog`.
