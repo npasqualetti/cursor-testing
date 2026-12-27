@@ -516,7 +516,7 @@ function openList(id, from) {
     $('rows').scrollTop = 0;
     renderList(res);
     const labels = ['Up / Down: select', 'Left / Right: -1 / +1', 'Page Up / Down: jump', 'Esc: back',
-      `File: ${res.file}${copied ? ' (path copied to clipboard)' : ''}`];
+      copied ? 'File path copied to clipboard' : `File: ${res.file}`];
     $('listKeys').replaceChildren(...labels.map((t) => {
       const el = document.createElement('span');
       el.textContent = t;
