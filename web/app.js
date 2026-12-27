@@ -495,6 +495,9 @@ function folderKey(e) {
 
 // List
 
+let listData = null;
+let listIndex = 0;
+
 function openList(id, from) {
   clearCode();
   if (searching) endSearch();
@@ -509,32 +512,76 @@ function openList(id, from) {
     $('modal').classList.add('hidden');
     $('main').classList.add('hidden');
     $('list').classList.remove('hidden');
-    $('listTitle').textContent = `${res.folder.name}  -  ${res.folder.count} card(s)`;
-    const value = res.cards.reduce((sum, c) => sum + unitPrice(c) * c.folder, 0);
-    $('listValue').textContent = res.cards.length ? `${res.cards.length} unique · ${money(value)}` : '';
-    $('listPath').textContent = res.path;
-    const rows = $('rows');
-    if (res.lines.length) {
-      rows.replaceChildren(...res.lines.map((line) => {
-        const el = document.createElement('div');
-        el.className = 'row';
-        el.textContent = line;
-        return el;
-      }));
-    } else {
-      const el = document.createElement('div');
-      el.className = 'row empty';
-      el.textContent = 'This folder is empty.';
-      rows.replaceChildren(el);
-    }
-    rows.scrollTop = 0;
-    const labels = ['Up / Down or mouse wheel: scroll', 'Page Up / Down: jump', 'Esc: back',
+    listIndex = 0;
+    $('rows').scrollTop = 0;
+    renderList(res);
+    const labels = ['Up / Down: select', 'Left / Right: -1 / +1', 'Page Up / Down: jump', 'Esc: back',
       `File: ${res.file}${copied ? ' (path copied to clipboard)' : ''}`];
     $('listKeys').replaceChildren(...labels.map((t) => {
       const el = document.createElement('span');
       el.textContent = t;
       return el;
     }));
+  });
+}
+
+function renderList(res) {
+  listData = res;
+  $('listTitle').textContent = `${res.folder.name}  -  ${res.folder.count} card(s)`;
+  const value = res.cards.reduce((sum, c) => sum + unitPrice(c) * c.quantity, 0);
+  const unique = new Set(res.cards.map((c) => c.id)).size;
+  $('listValue').textContent = res.cards.length ? `${unique} unique · ${money(value)}` : '';
+  $('listPath').textContent = res.path;
+  const rows = $('rows');
+  const top = rows.scrollTop;
+  if (!res.lines.length) {
+    const el = document.createElement('div');
+    el.className = 'row empty';
+    el.textContent = 'This folder is empty.';
+    rows.replaceChildren(el);
+    return;
+  }
+  let position = 1;
+  rows.replaceChildren(...res.lines.map((line, i) => {
+    const el = document.createElement('div');
+    el.className = 'row';
+    const pos = document.createElement('span');
+    pos.className = 'pos';
+    pos.textContent = position;
+    position += res.cards[i].quantity;
+    el.append(pos, line);
+    el.addEventListener('click', () => selectRow(i));
+    return el;
+  }));
+  rows.scrollTop = top;
+  selectRow(listIndex);
+}
+
+function selectRow(i) {
+  const rows = $('rows');
+  const count = listData.lines.length;
+  if (!count) return;
+  const prev = rows.children[listIndex];
+  if (prev) prev.classList.remove('sel');
+  listIndex = Math.max(0, Math.min(count - 1, i));
+  const row = rows.children[listIndex];
+  row.classList.add('sel');
+  row.scrollIntoView({ block: 'nearest' });
+}
+
+function changeRow(delta) {
+  const target = listData.cards[listIndex];
+  if (!target) return;
+  const folder = listData.folder.id;
+  enqueue(async () => {
+    if (!listData.cards.some((c) => c.entryId === target.entryId)) return;
+    const res = await api('api/entry', { folder, entry: target.entryId, delta });
+    setState(res.state);
+    if (view !== 'list' || listData.folder.id !== folder) return;
+    const selected = listData.cards[listIndex];
+    const at = selected ? res.cards.findIndex((c) => c.entryId === selected.entryId) : -1;
+    if (at >= 0) listIndex = at;
+    renderList(res);
   });
 }
 
@@ -546,19 +593,22 @@ function closeList() {
     $('modal').classList.remove('hidden');
     renderFolders();
   }
+  enqueue(reloadCard);
 }
 
 function listKey(e) {
   const rows = $('rows');
-  const step = 26;
-  const page = Math.max(step, rows.clientHeight - step);
+  const rowHeight = rows.firstElementChild ? rows.firstElementChild.offsetHeight || 26 : 26;
+  const page = Math.max(1, Math.floor(rows.clientHeight / rowHeight) - 1);
   switch (e.key) {
-    case 'ArrowUp': rows.scrollTop -= step; break;
-    case 'ArrowDown': rows.scrollTop += step; break;
-    case 'PageUp': rows.scrollTop -= page; break;
-    case 'PageDown': rows.scrollTop += page; break;
-    case 'Home': rows.scrollTop = 0; break;
-    case 'End': rows.scrollTop = rows.scrollHeight; break;
+    case 'ArrowUp': selectRow(listIndex - 1); break;
+    case 'ArrowDown': selectRow(listIndex + 1); break;
+    case 'ArrowLeft': if (!e.repeat) changeRow(-1); break;
+    case 'ArrowRight': changeRow(1); break;
+    case 'PageUp': selectRow(listIndex - page); break;
+    case 'PageDown': selectRow(listIndex + page); break;
+    case 'Home': selectRow(0); break;
+    case 'End': selectRow(listData.lines.length - 1); break;
     case 'Escape': case 'l': case 'L': closeList(); break;
     default:
       if (e.ctrlKey && e.key.toLowerCase() === 'c') return;

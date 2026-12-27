@@ -68,6 +68,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/adjust", a.adjust)
 	mux.HandleFunc("POST /api/folders", a.folders)
 	mux.HandleFunc("POST /api/list", a.list)
+	mux.HandleFunc("POST /api/entry", a.entry)
 	mux.HandleFunc("POST /api/refresh", a.refreshNow)
 	mux.HandleFunc("GET /image", a.image)
 
@@ -253,9 +254,54 @@ func (a *App) refreshNow(w http.ResponseWriter, r *http.Request) {
 
 var unsafeName = regexp.MustCompile(`[^a-z0-9]+`)
 
-// ExportLine formats one card for TCGplayer's mass entry importer.
-func ExportLine(c store.CardView) string {
-	return fmt.Sprintf("%d %s [%s] %s", c.Folder, c.Name, c.SetCode, c.Collector)
+// ExportLine formats one entry for TCGplayer's mass entry importer.
+func ExportLine(e store.Entry) string {
+	return fmt.Sprintf("%d %s [%s] %s", e.Quantity, e.Name, e.SetCode, e.Collector)
+}
+
+type listView struct {
+	Folder store.Folder  `json:"folder"`
+	Lines  []string      `json:"lines"`
+	Cards  []store.Entry `json:"cards"`
+	File   string        `json:"file"`
+	Path   string        `json:"path"`
+	Copied bool          `json:"copied"`
+	State  state         `json:"state"`
+}
+
+// writeList builds a folder's list and saves it as an export file.
+func (a *App) writeList(id int64) (listView, error) {
+	if id == 0 {
+		id = a.Store.Current()
+	}
+	entries, err := a.Store.List(id)
+	if err != nil {
+		return listView{}, err
+	}
+	st, err := a.loadState()
+	if err != nil {
+		return listView{}, err
+	}
+	v := listView{Cards: entries, State: st, Lines: make([]string, len(entries))}
+	for _, f := range st.Folders {
+		if f.ID == id {
+			v.Folder = f
+		}
+	}
+	for i, e := range entries {
+		v.Lines[i] = ExportLine(e)
+	}
+	slug := strings.Trim(unsafeName.ReplaceAllString(strings.ToLower(v.Folder.Name), "_"), "_")
+	if slug == "" {
+		slug = fmt.Sprintf("folder_%d", v.Folder.ID)
+	}
+	v.File = "riftbound_bulk_" + slug + ".txt"
+	v.Path = filepath.Join(a.Dir, v.File)
+	body := strings.Join(v.Lines, "\r\n")
+	if body != "" {
+		body += "\r\n"
+	}
+	return v, os.WriteFile(v.Path, []byte(body), 0o644)
 }
 
 func (a *App) list(w http.ResponseWriter, r *http.Request) {
@@ -266,45 +312,29 @@ func (a *App) list(w http.ResponseWriter, r *http.Request) {
 		reply(w, nil, err)
 		return
 	}
-	if req.ID == 0 {
-		req.ID = a.Store.Current()
+	v, err := a.writeList(req.ID)
+	if err == nil {
+		v.Copied = a.Clipboard != nil && a.Clipboard(v.Path) == nil
 	}
-	cards, err := a.Store.List(req.ID)
-	if err != nil {
+	reply(w, v, err)
+}
+
+func (a *App) entry(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Folder int64 `json:"folder"`
+		Entry  int64 `json:"entry"`
+		Delta  int   `json:"delta"`
+	}
+	if err := decode(r, &req); err != nil {
 		reply(w, nil, err)
 		return
 	}
-	folders, err := a.Store.Folders()
-	if err != nil {
+	if err := a.Store.AdjustEntry(req.Entry, req.Delta); err != nil {
 		reply(w, nil, err)
 		return
 	}
-	var folder store.Folder
-	for _, f := range folders {
-		if f.ID == req.ID {
-			folder = f
-		}
-	}
-	lines := make([]string, len(cards))
-	for i, c := range cards {
-		lines[i] = ExportLine(c)
-	}
-	slug := strings.Trim(unsafeName.ReplaceAllString(strings.ToLower(folder.Name), "_"), "_")
-	if slug == "" {
-		slug = fmt.Sprintf("folder_%d", folder.ID)
-	}
-	file := "riftbound_bulk_" + slug + ".txt"
-	path := filepath.Join(a.Dir, file)
-	body := strings.Join(lines, "\r\n")
-	if body != "" {
-		body += "\r\n"
-	}
-	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
-		reply(w, nil, err)
-		return
-	}
-	copied := a.Clipboard != nil && a.Clipboard(path) == nil
-	reply(w, map[string]any{"folder": folder, "lines": lines, "cards": cards, "file": file, "path": path, "copied": copied}, nil)
+	v, err := a.writeList(req.Folder)
+	reply(w, v, err)
 }
 
 func (a *App) image(w http.ResponseWriter, r *http.Request) {

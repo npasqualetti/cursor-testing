@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -58,9 +59,20 @@ func TestExportAndRefresh(t *testing.T) {
 	}
 	json.Unmarshal(rec.Body.Bytes(), &res)
 	data, _ := os.ReadFile(res.Path)
-	if string(data) != "2 Cleave [OGN] 004\r\n" || !res.Copied || clip != res.Path {
+	if string(data) != "1 Cleave [OGN] 004\r\n1 Cleave [OGN] 004\r\n" || !res.Copied || clip != res.Path {
 		t.Fatalf("export %q copied=%v", data, res.Copied)
 	}
+	list, _ := st.List(store.MasterID)
+	body := fmt.Sprintf(`{"folder":1,"entry":%d,"delta":1}`, list[0].EntryID)
+	if rec := do("POST", "api/entry", body); rec.Code != 200 {
+		t.Fatalf("entry: %s", rec.Body)
+	}
+	data, _ = os.ReadFile(res.Path)
+	if string(data) != "2 Cleave [OGN] 004\r\n1 Cleave [OGN] 004\r\n" {
+		t.Fatalf("updated export %q", data)
+	}
+	body = fmt.Sprintf(`{"folder":1,"entry":%d,"delta":-1}`, list[0].EntryID)
+	do("POST", "api/entry", body)
 
 	src := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "getsets") {

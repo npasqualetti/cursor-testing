@@ -25,6 +25,12 @@ Sets are numbered in release order: 1 Origins, 2 Spiritforged, 3 Unleashed, 4 Ve
 - **F** opens folders. Copies in a subfolder also count toward Master Bulk.
 - **L** shows the folder's list and writes it to a text file in the `qty Name [SET] number` format used by TCGplayer's mass entry. The file path is copied to the clipboard.
 
+## List order
+
+Each card you add becomes its own entry at the top of the list, so the list follows the order of the cards in your box. A second copy of a card gets a new entry instead of being merged with the earlier one.
+
+In the list, **Up** and **Down** select an entry, and **Left** and **Right** lower or raise its quantity. Lowering an entry to zero removes it.
+
 ## Data
 
 Card data and prices come from [riftbound.gg](https://riftbound.gg/prices/?sortby=name). The app downloads them when it starts and once every hour while it is open. A bundled snapshot lets it work offline.

@@ -44,13 +44,14 @@ CREATE TABLE IF NOT EXISTS folders (
 	id   INTEGER PRIMARY KEY AUTOINCREMENT,
 	name TEXT NOT NULL UNIQUE COLLATE NOCASE
 );
-CREATE TABLE IF NOT EXISTS inventory (
+CREATE TABLE IF NOT EXISTS entries (
+	id        INTEGER PRIMARY KEY AUTOINCREMENT,
 	folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
 	card_id   TEXT NOT NULL REFERENCES cards(id),
-	quantity  INTEGER NOT NULL CHECK (quantity > 0),
-	PRIMARY KEY (folder_id, card_id)
+	quantity  INTEGER NOT NULL CHECK (quantity > 0)
 );
-CREATE INDEX IF NOT EXISTS inventory_card ON inventory(card_id);
+CREATE INDEX IF NOT EXISTS entries_card ON entries(card_id);
+CREATE INDEX IF NOT EXISTS entries_folder ON entries(folder_id, id);
 CREATE TABLE IF NOT EXISTS settings (
 	key   TEXT PRIMARY KEY,
 	value TEXT NOT NULL
@@ -75,7 +76,12 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
-	return &Store{db: db}, nil
+	s := &Store{db: db}
+	if err := s.migrateInventory(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return s, nil
 }
 
 func (s *Store) Close() error { return s.db.Close() }
@@ -191,8 +197,8 @@ type CardView struct {
 
 const cardSelect = `SELECT c.id, c.set_number, c.name, c.number, c.collector, c.code, c.variant, c.rarity, c.type,
 	c.image, c.price, c.foil_price, s.code, s.name,
-	COALESCE((SELECT SUM(quantity) FROM inventory i WHERE i.card_id = c.id), 0),
-	COALESCE((SELECT quantity FROM inventory i WHERE i.card_id = c.id AND i.folder_id = ?), 0)
+	COALESCE((SELECT SUM(quantity) FROM entries i WHERE i.card_id = c.id), 0),
+	COALESCE((SELECT SUM(quantity) FROM entries i WHERE i.card_id = c.id AND i.folder_id = ?), 0)
 	FROM cards c JOIN sets s ON s.number = c.set_number `
 
 func (s *Store) cards(folder int64, where string, args ...any) ([]CardView, error) {
@@ -324,7 +330,7 @@ type Folder struct {
 
 func (s *Store) Folders() ([]Folder, error) {
 	rows, err := s.db.Query(`SELECT f.id, f.name, COALESCE(SUM(i.quantity), 0)
-		FROM folders f LEFT JOIN inventory i ON i.folder_id = f.id
+		FROM folders f LEFT JOIN entries i ON i.folder_id = f.id
 		GROUP BY f.id ORDER BY f.id`)
 	if err != nil {
 		return nil, err
@@ -435,7 +441,22 @@ func (s *Store) DeleteFolder(id int64) error {
 	return err
 }
 
-// DumpFolder moves every card in a folder into Master Bulk.
+// migrateInventory moves rows from the older grouped inventory table into
+// ordered entries.
+func (s *Store) migrateInventory() error {
+	var n int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'inventory'`).Scan(&n); err != nil || n == 0 {
+		return err
+	}
+	return s.tx(func(tx *sql.Tx) error {
+		_, err := tx.Exec(`INSERT INTO entries(folder_id, card_id, quantity)
+			SELECT folder_id, card_id, quantity FROM inventory ORDER BY rowid;
+			DROP TABLE inventory;`)
+		return err
+	})
+}
+
+// DumpFolder moves every card in a folder into Master Bulk, keeping their order.
 func (s *Store) DumpFolder(id int64) error {
 	if id == MasterID {
 		return errors.New("Master Bulk is already the master folder")
@@ -443,19 +464,11 @@ func (s *Store) DumpFolder(id int64) error {
 	if err := s.folderExists(id); err != nil {
 		return err
 	}
-	return s.tx(func(tx *sql.Tx) error {
-		if _, err := tx.Exec(`INSERT INTO inventory(folder_id, card_id, quantity)
-			SELECT ?, card_id, quantity FROM inventory WHERE folder_id = ?
-			ON CONFLICT(folder_id, card_id) DO UPDATE SET quantity = quantity + excluded.quantity`,
-			MasterID, id); err != nil {
-			return err
-		}
-		_, err := tx.Exec(`DELETE FROM inventory WHERE folder_id = ?`, id)
-		return err
-	})
+	_, err := s.db.Exec(`UPDATE entries SET folder_id = ? WHERE folder_id = ?`, MasterID, id)
+	return err
 }
 
-// Adjust adds or removes one copy of a card in a folder.
+// Adjust adds a new entry for a card or removes its most recently added copy.
 func (s *Store) Adjust(folder int64, cardID string, delta int) error {
 	if delta != 1 && delta != -1 {
 		return fmt.Errorf("invalid change %d", delta)
@@ -472,16 +485,14 @@ func (s *Store) Adjust(folder int64, cardID string, delta int) error {
 			return ErrNotFound
 		}
 		if delta > 0 {
-			_, err := tx.Exec(`INSERT INTO inventory(folder_id, card_id, quantity) VALUES (?, ?, 1)
-				ON CONFLICT(folder_id, card_id) DO UPDATE SET quantity = quantity + 1`, folder, cardID)
+			_, err := tx.Exec(`INSERT INTO entries(folder_id, card_id, quantity) VALUES (?, ?, 1)`, folder, cardID)
 			return err
 		}
-		target := folder
-		var qty int
-		err := tx.QueryRow(`SELECT quantity FROM inventory WHERE folder_id = ? AND card_id = ?`, folder, cardID).Scan(&qty)
+		var entry int64
+		err := tx.QueryRow(`SELECT id FROM entries WHERE folder_id = ? AND card_id = ? ORDER BY id DESC LIMIT 1`, folder, cardID).Scan(&entry)
 		if errors.Is(err, sql.ErrNoRows) && folder == MasterID {
 			// Master Bulk includes subfolder copies, so fall back to one of those.
-			err = tx.QueryRow(`SELECT folder_id, quantity FROM inventory WHERE card_id = ? ORDER BY folder_id LIMIT 1`, cardID).Scan(&target, &qty)
+			err = tx.QueryRow(`SELECT id FROM entries WHERE card_id = ? ORDER BY id DESC LIMIT 1`, cardID).Scan(&entry)
 		}
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
@@ -489,35 +500,73 @@ func (s *Store) Adjust(folder int64, cardID string, delta int) error {
 		if err != nil {
 			return err
 		}
-		if qty == 1 {
-			_, err = tx.Exec(`DELETE FROM inventory WHERE folder_id = ? AND card_id = ?`, target, cardID)
-		} else {
-			_, err = tx.Exec(`UPDATE inventory SET quantity = quantity - 1 WHERE folder_id = ? AND card_id = ?`, target, cardID)
-		}
-		return err
+		return changeEntry(tx, entry, -1)
 	})
 }
 
-// List returns the cards in a folder. Master Bulk includes every folder.
-func (s *Store) List(folder int64) ([]CardView, error) {
+func changeEntry(tx *sql.Tx, id int64, delta int) error {
+	var qty int
+	err := tx.QueryRow(`SELECT quantity FROM entries WHERE id = ?`, id).Scan(&qty)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if qty+delta <= 0 {
+		_, err = tx.Exec(`DELETE FROM entries WHERE id = ?`, id)
+	} else {
+		_, err = tx.Exec(`UPDATE entries SET quantity = quantity + ? WHERE id = ?`, delta, id)
+	}
+	return err
+}
+
+// AdjustEntry changes the quantity of one list entry. Reaching zero removes it.
+func (s *Store) AdjustEntry(id int64, delta int) error {
+	if delta != 1 && delta != -1 {
+		return fmt.Errorf("invalid change %d", delta)
+	}
+	return s.tx(func(tx *sql.Tx) error { return changeEntry(tx, id, delta) })
+}
+
+// Entry is one position in a folder's list.
+type Entry struct {
+	CardView
+	EntryID  int64 `json:"entryId"`
+	Quantity int   `json:"quantity"`
+}
+
+// List returns a folder's entries, newest first. Master Bulk includes every folder.
+func (s *Store) List(folder int64) ([]Entry, error) {
 	if err := s.folderExists(folder); err != nil {
 		return nil, err
 	}
-	var cards []CardView
-	var err error
+	scope, args := `WHERE folder_id = ?`, []any{folder}
 	if folder == MasterID {
-		cards, err = s.cards(folder, `WHERE c.id IN (SELECT card_id FROM inventory)`)
-	} else {
-		cards, err = s.cards(folder, `WHERE c.id IN (SELECT card_id FROM inventory WHERE folder_id = ?)`, folder)
+		scope, args = ``, nil
 	}
+	cards, err := s.cards(folder, `WHERE c.id IN (SELECT card_id FROM entries `+scope+`)`, args...)
 	if err != nil {
 		return nil, err
 	}
-	sort.Slice(cards, func(i, j int) bool {
-		if cards[i].Set != cards[j].Set {
-			return cards[i].Set < cards[j].Set
+	byID := make(map[string]CardView, len(cards))
+	for _, c := range cards {
+		byID[c.ID] = c
+	}
+	rows, err := s.db.Query(`SELECT id, card_id, quantity FROM entries `+scope+` ORDER BY id DESC`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Entry{}
+	for rows.Next() {
+		var e Entry
+		var cardID string
+		if err := rows.Scan(&e.EntryID, &cardID, &e.Quantity); err != nil {
+			return nil, err
 		}
-		return catalog.SortKey(cards[i].Code) < catalog.SortKey(cards[j].Code)
-	})
-	return cards, nil
+		e.CardView = byID[cardID]
+		out = append(out, e)
+	}
+	return out, rows.Err()
 }

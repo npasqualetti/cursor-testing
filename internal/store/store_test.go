@@ -61,7 +61,7 @@ func TestInventoryAndFolders(t *testing.T) {
 		t.Fatal("current folder not reset")
 	}
 	list, _ := s.List(MasterID)
-	if len(list) != 1 || list[0].Folder != 2 {
+	if len(list) != 2 || list[0].Quantity != 1 || list[0].Folder != 2 {
 		t.Fatalf("list: %+v", list)
 	}
 
@@ -72,6 +72,52 @@ func TestInventoryAndFolders(t *testing.T) {
 	c, _ = again.Card(MasterID, cleave.ID)
 	if c.Master != 2 {
 		t.Fatalf("persisted count = %d", c.Master)
+	}
+}
+
+func TestEntryOrder(t *testing.T) {
+	s, _ := open(t)
+	for _, id := range []string{"OGN-003", "OGN-004", "OGN-005", "OGN-003"} {
+		must(t, s.Adjust(MasterID, id, 1))
+	}
+	order := func() string {
+		list, err := s.List(MasterID)
+		must(t, err)
+		out := ""
+		for _, e := range list {
+			out += e.ID + " "
+		}
+		return out
+	}
+	if got := order(); got != "OGN-003 OGN-005 OGN-004 OGN-003 " {
+		t.Fatalf("order = %q", got)
+	}
+	list, _ := s.List(MasterID)
+	must(t, s.AdjustEntry(list[1].EntryID, 1))
+	list, _ = s.List(MasterID)
+	if list[1].Quantity != 2 {
+		t.Fatalf("quantity = %d", list[1].Quantity)
+	}
+	must(t, s.AdjustEntry(list[2].EntryID, -1))
+	must(t, s.Adjust(MasterID, "OGN-003", -1))
+	if got := order(); got != "OGN-005 OGN-003 " {
+		t.Fatalf("after removals = %q", got)
+	}
+}
+
+func TestMigratesInventory(t *testing.T) {
+	s, path := open(t)
+	_, err := s.db.Exec(`CREATE TABLE inventory (folder_id INTEGER, card_id TEXT, quantity INTEGER);
+		INSERT INTO inventory VALUES (1, 'OGN-004', 3);`)
+	must(t, err)
+	s.Close()
+	again, err := Open(path)
+	must(t, err)
+	defer again.Close()
+	list, err := again.List(MasterID)
+	must(t, err)
+	if len(list) != 1 || list[0].Quantity != 3 {
+		t.Fatalf("migrated: %+v", list)
 	}
 }
 
