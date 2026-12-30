@@ -69,6 +69,7 @@ var knownSets = []Set{
 	{5, "RAD", "Radiance"},
 	{6, "LGC", "Legacy"},
 	{7, "REC", "The Reckoning"},
+	{8, "OGS", "Proving Grounds"},
 }
 
 // Fetch downloads the current sets, cards and prices.
@@ -144,7 +145,7 @@ func Parse(setsJSON, cardsJSON []byte) (Catalog, error) {
 	next := len(knownSets) + 1
 	for _, rs := range rawSets {
 		code := strings.ToUpper(rs.Code)
-		if _, ok := byCode[code]; ok || code == "OGS" || code == "" || next > 9 {
+		if _, ok := byCode[code]; ok || code == "" || next > 9 {
 			continue
 		}
 		byCode[code] = Set{next, code, rs.Name}

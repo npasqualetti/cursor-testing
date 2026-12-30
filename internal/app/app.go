@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha1"
 	"crypto/subtle"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -21,6 +22,7 @@ import (
 	"time"
 
 	"riftboundbulksorter/internal/catalog"
+	"riftboundbulksorter/internal/decks"
 	"riftboundbulksorter/internal/store"
 )
 
@@ -70,6 +72,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/list", a.list)
 	mux.HandleFunc("POST /api/entry", a.entry)
 	mux.HandleFunc("POST /api/refresh", a.refreshNow)
+	mux.HandleFunc("GET /api/decks", a.deckPlan)
+	mux.HandleFunc("POST /api/decks/export", a.deckExport)
 	mux.HandleFunc("GET /image", a.image)
 
 	prefix := a.Path()
@@ -111,6 +115,15 @@ func (a *App) Refresh(ctx context.Context) error {
 	c, err := catalog.Fetch(ctx, a.Client, a.Source)
 	if err == nil {
 		err = a.Store.SaveCatalog(c, time.Now())
+	}
+	if a.Source == catalog.DefaultSource {
+		if list, derr := decks.Fetch(ctx, a.Client); derr == nil {
+			if serr := a.Store.SaveDecks(list, time.Now()); serr != nil && err == nil {
+				err = serr
+			}
+		} else if err == nil {
+			err = derr
+		}
 	}
 
 	a.mu.Lock()
@@ -166,7 +179,7 @@ func reply(w http.ResponseWriter, v any, err error) {
 }
 
 func decode(r *http.Request, v any) error {
-	return json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(v)
+	return json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(v)
 }
 
 func (a *App) state(w http.ResponseWriter, r *http.Request) {
@@ -391,4 +404,97 @@ func (a *App) download(ctx context.Context, u string) ([]byte, error) {
 		return nil, errors.New("unexpected image content")
 	}
 	return data, nil
+}
+
+func (a *App) deckPlan(w http.ResponseWriter, r *http.Request) {
+	list, err := a.Store.Decks()
+	if err != nil {
+		reply(w, nil, err)
+		return
+	}
+	owned, err := a.Store.OwnedByName()
+	if err != nil {
+		reply(w, nil, err)
+		return
+	}
+	catalogCards, err := a.Store.CatalogByName()
+	if err != nil {
+		reply(w, nil, err)
+		return
+	}
+	for key, card := range catalogCards {
+		cur := owned[key]
+		if cur.Price == 0 {
+			cur.Price = card.Price
+		}
+		if cur.Image == "" {
+			cur.Image = card.Image
+			cur.ID = card.ID
+		}
+		owned[key] = cur
+	}
+	plan := decks.Recommend(list, owned, time.Now())
+	if t := a.Store.DecksUpdated(); !t.IsZero() {
+		plan.Updated = t.Format(time.RFC3339)
+	}
+	reply(w, plan, nil)
+}
+
+func (a *App) deckExport(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Name string `json:"name"`
+		Text string `json:"text"`
+		PNG  string `json:"png"`
+	}
+	if err := decode(r, &req); err != nil {
+		reply(w, nil, err)
+		return
+	}
+	slug := strings.Trim(unsafeName.ReplaceAllString(strings.ToLower(req.Name), "_"), "_")
+	if slug == "" {
+		slug = "deck"
+	}
+	var path, body string
+	if req.PNG != "" {
+		raw, err := decodePNG(req.PNG)
+		if err != nil {
+			reply(w, nil, err)
+			return
+		}
+		path = filepath.Join(a.Dir, "deck_"+slug+".png")
+		if err := os.WriteFile(path, raw, 0o644); err != nil {
+			reply(w, nil, err)
+			return
+		}
+	} else {
+		path = filepath.Join(a.Dir, "want_"+slug+".txt")
+		body = req.Text
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			reply(w, nil, err)
+			return
+		}
+	}
+	copied := false
+	if a.Clipboard != nil {
+		if req.PNG == "" {
+			copied = a.Clipboard(body) == nil
+		} else {
+			copied = a.Clipboard(path) == nil
+		}
+	}
+	reply(w, map[string]any{"path": path, "copied": copied, "text": body}, nil)
+}
+
+func decodePNG(data string) ([]byte, error) {
+	if i := strings.Index(data, ","); i >= 0 {
+		data = data[i+1:]
+	}
+	raw, err := base64.StdEncoding.DecodeString(data)
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) < 8 || string(raw[:8]) != "\x89PNG\r\n\x1a\n" {
+		return nil, errors.New("deck image was not a PNG")
+	}
+	return raw, nil
 }

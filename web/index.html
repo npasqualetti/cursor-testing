@@ -10,6 +10,10 @@
   <section id="main" class="screen">
     <header class="top">
       <h1>RIFTBOUND&nbsp;&nbsp;BULK&nbsp;&nbsp;SORTER</h1>
+      <nav class="tabs">
+        <button class="tab on" data-tab="main">Sorter</button>
+        <button class="tab" data-tab="decks">Decks</button>
+      </nav>
       <div class="pill" id="masterTotal">Master Bulk: 0 cards</div>
     </header>
     <div class="subhead">
@@ -59,6 +63,27 @@
     <footer class="keys" id="mainKeys"></footer>
   </section>
 
+  <section id="decks" class="screen hidden">
+    <header class="top">
+      <h1>DECK&nbsp;&nbsp;BUILDS</h1>
+      <nav class="tabs">
+        <button class="tab" data-tab="main">Sorter</button>
+        <button class="tab on" data-tab="decks">Decks</button>
+      </nav>
+      <div class="pill" id="deckInventory">0 cards in bulk</div>
+    </header>
+    <div class="subhead">
+      <span id="deckSummary">Checking championship decks against your bulk…</span>
+    </div>
+    <div class="deckLayout">
+      <div class="panel deckList" id="deckRows"></div>
+      <div class="panel deckDetail" id="deckDetail">
+        <div class="empty">Select a deck to see what you still need.</div>
+      </div>
+    </div>
+    <footer class="keys" id="deckKeys"></footer>
+  </section>
+
   <section id="list" class="screen hidden">
     <h1>FOLDER LIST</h1>
     <div class="listTitle"><span id="listTitle"></span><span class="muted" id="listValue"></span></div>
@@ -85,5 +110,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="decks.js"></script>
 </body>
 </html>

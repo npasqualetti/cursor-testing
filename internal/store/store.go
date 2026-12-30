@@ -3,6 +3,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -14,6 +15,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"riftboundbulksorter/internal/catalog"
+	"riftboundbulksorter/internal/decks"
 )
 
 // MasterID is the folder that every other folder counts toward.
@@ -55,6 +57,10 @@ CREATE INDEX IF NOT EXISTS entries_folder ON entries(folder_id, id);
 CREATE TABLE IF NOT EXISTS settings (
 	key   TEXT PRIMARY KEY,
 	value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decks (
+	id   TEXT PRIMARY KEY,
+	data TEXT NOT NULL
 );
 INSERT OR IGNORE INTO folders(id, name) VALUES (1, 'Master Bulk');
 `
@@ -567,6 +573,139 @@ func (s *Store) List(folder int64) ([]Entry, error) {
 		}
 		e.CardView = byID[cardID]
 		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+// SeedDecks loads the bundled event deck lists on first launch.
+func (s *Store) SeedDecks(list []decks.Deck) error {
+	var n int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM decks`).Scan(&n); err != nil {
+		return err
+	}
+	if n > 0 {
+		return nil
+	}
+	return s.SaveDecks(list, time.Time{})
+}
+
+// SaveDecks replaces the stored event deck lists.
+func (s *Store) SaveDecks(list []decks.Deck, at time.Time) error {
+	return s.tx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`DELETE FROM decks`); err != nil {
+			return err
+		}
+		stmt, err := tx.Prepare(`INSERT INTO decks(id, data) VALUES (?, ?)`)
+		if err != nil {
+			return err
+		}
+		defer stmt.Close()
+		for _, d := range list {
+			raw, err := json.Marshal(d)
+			if err != nil {
+				return err
+			}
+			if _, err := stmt.Exec(d.ID, string(raw)); err != nil {
+				return err
+			}
+		}
+		if at.IsZero() {
+			return nil
+		}
+		return setSetting(tx, "decks_updated", strconv.FormatInt(at.Unix(), 10))
+	})
+}
+
+// DecksUpdated returns when event deck lists were last downloaded.
+func (s *Store) DecksUpdated() time.Time {
+	n, err := strconv.ParseInt(s.setting("decks_updated"), 10, 64)
+	if err != nil {
+		return time.Time{}
+	}
+	return time.Unix(n, 0)
+}
+
+// Decks returns the stored event deck lists.
+func (s *Store) Decks() ([]decks.Deck, error) {
+	rows, err := s.db.Query(`SELECT data FROM decks`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []decks.Deck
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			return nil, err
+		}
+		var d decks.Deck
+		if err := json.Unmarshal([]byte(raw), &d); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
+// OwnedByName totals Master Bulk copies by normalized card name.
+func (s *Store) OwnedByName() (map[string]decks.Owned, error) {
+	rows, err := s.db.Query(`SELECT c.id, c.name, c.image, c.price, c.foil_price, SUM(e.quantity)
+		FROM entries e JOIN cards c ON c.id = e.card_id
+		GROUP BY c.id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]decks.Owned{}
+	for rows.Next() {
+		var id, name, image string
+		var price, foil float64
+		var qty int
+		if err := rows.Scan(&id, &name, &image, &price, &foil, &qty); err != nil {
+			return nil, err
+		}
+		key := decks.Norm(name)
+		cur := out[key]
+		cur.Qty += qty
+		unit := price
+		if unit == 0 {
+			unit = foil
+		}
+		if cur.ID == "" || (unit > 0 && (cur.Price == 0 || unit < cur.Price)) {
+			cur.Price = unit
+			cur.Image = image
+			cur.ID = id
+		}
+		out[key] = cur
+	}
+	return out, rows.Err()
+}
+
+// CatalogByName returns one catalog printing for each normalized card name.
+func (s *Store) CatalogByName() (map[string]decks.Owned, error) {
+	rows, err := s.db.Query(`SELECT id, name, image, price, foil_price FROM cards`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]decks.Owned{}
+	for rows.Next() {
+		var id, name, image string
+		var price, foil float64
+		if err := rows.Scan(&id, &name, &image, &price, &foil); err != nil {
+			return nil, err
+		}
+		key := decks.Norm(name)
+		unit := price
+		if unit == 0 {
+			unit = foil
+		}
+		cur, ok := out[key]
+		if !ok || (unit > 0 && (cur.Price == 0 || unit < cur.Price)) {
+			out[key] = decks.Owned{Price: unit, Image: image, ID: id}
+		} else {
+			out[key] = cur
+		}
 	}
 	return out, rows.Err()
 }

@@ -656,6 +656,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (view === 'folders') folderKey(e);
   else if (view === 'list') listKey(e);
+  else if (view === 'decks') deckKey(e);
   else mainKey(e);
 });
 
@@ -691,6 +692,10 @@ function poll() {
   queue = queue.then(async () => {
     const next = await api('api/state');
     if (setState(next)) await reloadCard();
+    if (view === 'decks' && next.folders) {
+      const total = next.folders.reduce((n, f) => n + f.count, 0);
+      if (total !== deckPlan.inventory) loadDecks();
+    }
   }).catch(() => { /* keep the last known state */ });
 }
 

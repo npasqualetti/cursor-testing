@@ -51,6 +51,66 @@ h1, h2 {
   border-bottom: 1px solid var(--line);
 }
 
+.tabs { display: flex; gap: 8px; margin-left: auto; margin-right: 16px; }
+.tab {
+  all: unset;
+  cursor: pointer;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+.tab.on { color: var(--gold); border-color: #8a7a5a; background: var(--gold-bg); }
+
+.deckLayout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+}
+.deckList {
+  width: 46%;
+  overflow-y: auto;
+}
+.deckRow {
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.deckRow.sel { background: var(--gold-bg); border-left-color: var(--gold); }
+.deckRow .name { font-weight: 700; }
+.deckRow .meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.deckRow .ready { color: var(--green); }
+.deckRow .need { color: var(--gold); }
+.deckDetail {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+.deckDetail h2 { font-size: 20px; margin-bottom: 6px; }
+.needLine { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.needLine.missing { color: var(--gold); }
+.deckActions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.deckActions button {
+  all: unset;
+  cursor: pointer;
+  border: 1px solid #8a7a5a;
+  color: var(--gold);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.wantBox {
+  white-space: pre-wrap;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  user-select: text;
+  margin-top: 8px;
+}
+
 .pill {
   border: 1px solid var(--line-strong);
   background: var(--panel);

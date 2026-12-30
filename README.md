@@ -15,7 +15,7 @@ Type the card's collector number followed by one digit for its set:
 | `138a5` | Seraphine - Not Alone, alternate art (Radiance #138a) |
 | `SP35` | Radiance special art #SP3 |
 
-Sets are numbered in release order: 1 Origins, 2 Spiritforged, 3 Unleashed, 4 Vendetta, 5 Radiance, 6 Legacy.
+Sets are numbered in release order: 1 Origins, 2 Spiritforged, 3 Unleashed, 4 Vendetta, 5 Radiance, 6 Legacy. Proving Grounds cards use 8, because they were released with Origins.
 
 ## Controls
 
@@ -31,9 +31,13 @@ Each card you add becomes its own entry at the top of the list, so the list foll
 
 In the list, **Up** and **Down** select an entry, and **Left** and **Right** lower or raise its quantity. Lowering an entry to zero removes it.
 
+## Decks
+
+The Decks tab compares your bulk with the Best Of and top deck lists published for Regional Qualifiers and Regional Championships. Lists are ranked by recent placement and by how popular that legend has been. The tab also shows how many copies you can build, saving a deck image when a list is complete and a want-to-buy list when cards are missing. Adding or removing cards updates the recommendations.
+
 ## Data
 
-Card data and prices come from [riftbound.gg](https://riftbound.gg/prices/?sortby=name). The app downloads them when it starts and once every hour while it is open. A bundled snapshot lets it work offline.
+Card data and prices come from [riftbound.gg](https://riftbound.gg/prices/?sortby=name). Event deck lists come from the official Riftbound news posts. The app downloads both when it starts and once every hour while it is open. Bundled snapshots let it work offline.
 
 Everything is stored in SQLite at `%LOCALAPPDATA%\RiftboundBulkSorter\riftbound.db`. Exports and cached card images are kept in the same folder.
 

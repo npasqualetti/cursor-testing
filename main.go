@@ -12,6 +12,7 @@ import (
 
 	"riftboundbulksorter/internal/app"
 	"riftboundbulksorter/internal/catalog"
+	"riftboundbulksorter/internal/decks"
 	"riftboundbulksorter/internal/store"
 	"riftboundbulksorter/web"
 )
@@ -60,6 +61,13 @@ func run(dataDir, addr string) error {
 	}
 	if err := st.SeedCatalog(bundled); err != nil {
 		return fmt.Errorf("loading cards: %w", err)
+	}
+	bundledDecks, err := decks.Embedded()
+	if err != nil {
+		return err
+	}
+	if err := st.SeedDecks(bundledDecks); err != nil {
+		return fmt.Errorf("loading decks: %w", err)
 	}
 
 	a := app.New(st, dataDir, web.Files)

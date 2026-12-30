@@ -68,7 +68,7 @@ func TestParse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Cards) != 5 || len(c.Sets) != 2 {
+	if len(c.Cards) != 6 || len(c.Sets) != 3 {
 		t.Fatalf("got %d cards and %d sets", len(c.Cards), len(c.Sets))
 	}
 	first := c.Cards[0]
@@ -84,7 +84,7 @@ func TestParse(t *testing.T) {
 	if star := c.Cards[3]; star.Code != "002*" || star.Variant != "Signature" {
 		t.Errorf("unexpected signature card: %+v", star)
 	}
-	if last := c.Sets[1]; last.Code != "NEW" || last.Number != 8 {
+	if last := c.Sets[2]; last.Code != "NEW" || last.Number != 9 {
 		t.Errorf("unexpected new set: %+v", last)
 	}
 }
